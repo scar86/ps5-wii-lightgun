@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8"><title>Wii Lightgun calibration</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script>
+var c = document.getElementById('c'), g = c.getContext('2d');
+var s = null, shots = 0, marks = [], hits = 0;
+var CORNERS = ['TOP LEFT', 'TOP RIGHT', 'BOTTOM RIGHT', 'BOTTOM LEFT'];
+var TRY = [[0.5, 0.5], [0.25, 0.38], [0.75, 0.38], [0.75, 0.68], [0.25, 0.68]];
+function size() { c.width = innerWidth; c.height = innerHeight; }
+onresize = size; size();
+/* A place on the game picture (0..1) on this page, which covers only part of the screen. */
+function at(u, v) {
+  var m = s ? s.page : [1, 0, 1, 0];
+  return [(m[0] * u + m[1]) * c.width, (m[2] * v + m[3]) * c.height];
+}
+function target(p, r, colour, fill) {
+  g.lineWidth = Math.max(3, r / 7); g.strokeStyle = colour;
+  g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.stroke();
+  g.beginPath(); g.arc(p[0], p[1], r / 2, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(p[0] - r * 1.4, p[1]); g.lineTo(p[0] + r * 1.4, p[1]);
+  g.moveTo(p[0], p[1] - r * 1.4); g.lineTo(p[0], p[1] + r * 1.4); g.stroke();
+  if (fill) { g.fillStyle = colour; g.beginPath(); g.arc(p[0], p[1], r / 6, 0, 7); g.fill(); }
+}
+function line(text, row, big) {
+  g.fillStyle = '#fff'; g.textAlign = 'center';
+  g.font = Math.round(c.height * (big ? 0.085 : 0.055)) + 'px sans-serif';
+  g.fillText(text, c.width / 2, c.height * row);
+}
+var es = new EventSource('/events');
+es.onmessage = function (e) {
+  s = JSON.parse(e.data);
+  if (s.mode !== 'verify') { marks = []; hits = 0; shots = s.shots; return; }
+  if (s.shots > shots) {
+    var p = at(s.x, s.y), r = c.height * 0.09;
+    if (s.on) marks.push(p);
+    TRY.forEach(function (t) {
+      var q = at(t[0], t[1]);
+      if (s.on && Math.hypot(p[0] - q[0], p[1] - q[1]) <= r) hits++;
+    });
+  }
+  shots = s.shots;
+};
+function draw() {
+  var r = c.height * 0.07, tl = at(0, 0), br = at(1, 1);
+  g.clearRect(0, 0, c.width, c.height);
+  g.strokeStyle = '#666'; g.lineWidth = 3; g.strokeRect(tl[0], tl[1], br[0] - tl[0], br[1] - tl[1]);
+  if (!s) {
+    line('Waiting for Wii Lightgun', 0.5, true);
+  } else if (s.mode === 'corners') {
+    var q = s.tgt, spots = [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]];
+    spots.forEach(function (t, n) {
+      var now = n === s.corner, pulse = now ? 1 + 0.15 * Math.sin(Date.now() / 150) : 0.7;
+      target(at(t[0], t[1]), r * pulse, n < s.corner ? '#3df58a' : now ? '#ffd23f' : '#555', now);
+    });
+    line('Shoot the ' + CORNERS[s.corner] + ' target', 0.45, true);
+    line('B shoots    A cancels', 0.55);
+  } else if (s.mode === 'verify') {
+    TRY.forEach(function (t) { target(at(t[0], t[1]), r, '#e8553d', false); });
+    marks.slice(-20).forEach(function (m) {
+      g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(m[0], m[1], 7, 0, 7); g.fill();
+    });
+    if (s.on) target(at(s.x, s.y), r * 0.45, '#3df58a', true);
+    line('Try it    hits ' + hits, 0.12, true);
+    line('B shoots    + saves    - redoes    A discards', 0.93);
+  } else if (s.mode === 'saved') {
+    line('Saved', 0.38, true);
+    line('Open your game,', 0.52);
+    line('then press Home + A to connect the controller.', 0.6);
+  } else {
+    line(s.mode === 'cancelled' ? 'Cancelled' : s.mode === 'failed' ? 'That did not work' : 'Wii Lightgun', 0.45, true);
+    line('Hold + and - for 2 seconds to calibrate.', 0.57);
+  }
+  g.fillStyle = '#555'; g.textAlign = 'left'; g.font = '16px sans-serif';
+  g.fillText(innerWidth + 'x' + innerHeight + ' of ' + screen.width + 'x' + screen.height, 8, c.height - 8);
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
