@@ -21,6 +21,7 @@ its own, not Gunmote's, and this project is not affiliated with it.
 | Reload by shooting off screen (with the reload binding below) | Tested |
 | Connect the controller on demand (**Home + A**) | Tested |
 | On-screen calibration page; crosshair lands where you point | Tested |
+| Media profile as a remote (tried with Jelly5) | Tested |
 
 Tested on a **PS5 Pro, firmware 14.42**, with a CRT monitor over HDMI to VGA.
 Other models and firmware are untried. One player for now.
@@ -88,7 +89,14 @@ Default buttons on the virtual controller:
 | **−** | Create | Create |
 | D-pad | D-pad | D-pad |
 
-The media profile has not been tried on a console.
+### Media profile
+
+Use the Wiimote as a remote, for example with Jelly5:
+
+1. **Home + A** to plug in the virtual controller.
+2. **Home + 2** for the media profile. **Home + 1** returns to the gun.
+
+Buttons can be changed under `[media.pad]` in `config.ini`.
 
 ## Light gun games in PSFlyCast
 
