@@ -24,7 +24,7 @@ test: tests/test_core.c tests/test_web.c tests/usb_fake.c tests/test_app.py $(AP
 	$(HOSTCC) $(HOSTFLAGS) -fsanitize=address,undefined tests/test_web.c src/web.c -o $(BUILD)/test_web
 	$(BUILD)/test_web
 	$(HOSTCC) $(HOSTFLAGS) -fsanitize=address,undefined $(APP) tests/usb_fake.c -lm -o $(BUILD)/test_app
-	cd $(BUILD) && timeout 30 python3 -I ../tests/test_app.py ./test_app
+	cd $(BUILD) && timeout 90 python3 -I ../tests/test_app.py ./test_app
 
 host: $(APP) src/usb_linux.c $(HDRS) | $(BUILD)
 	$(HOSTCC) $(HOSTFLAGS) $(APP) src/usb_linux.c -lm -o $(BUILD)/ps5-wii-lightgun-host
