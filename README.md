@@ -86,7 +86,7 @@ Default buttons on the virtual controller:
 | **1** | R1 | Square |
 | **2** | Cross | Triangle |
 | **+** | Options | Options |
-| **−** | Create | Create |
+| **−** | Mic mute | Mic mute |
 | D-pad | D-pad | D-pad |
 
 ### Media profile
@@ -95,6 +95,9 @@ Use the Wiimote as a remote, for example with Jelly5:
 
 1. **Home + A** to plug in the virtual controller.
 2. **Home + 2** for the media profile. **Home + 1** returns to the gun.
+
+**−** works like the mute button on a DualSense. In `config.ini` this button is
+still named `create`, although it does not open the Create menu.
 
 Buttons can be changed under `[media.pad]` in `config.ini`.
 
