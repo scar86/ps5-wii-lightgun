@@ -22,6 +22,7 @@ its own, not Gunmote's, and this project is not affiliated with it.
 | Connect the controller on demand (**Home + A**) | Tested |
 | On-screen calibration page; crosshair lands where you point | Tested |
 | Media profile as a remote (tried with Jelly5) | Tested |
+| Idle sleep and wake on a button press | Tested |
 
 Tested on a **PS5 Pro, firmware 14.42**, with a CRT monitor over HDMI to VGA.
 Other models and firmware are untried. One player for now.
@@ -75,6 +76,11 @@ answer, the new one says so and exits: quit with **+ − Home**, then send again
 | Plug in / remove the virtual controller | **Home + A** |
 | Gun profile / media profile | **Home + 1** / **Home + 2** |
 | Quit | hold **+ − Home** for 2 s |
+
+To save batteries, the Wiimote's camera and player light go off after 5 minutes
+without a button press, and when you quit. Press a button to wake it; in the gun
+profile that press does not fire. Set `idle_minutes` in `config.ini` to change the
+time, or to `0` to never sleep.
 
 When you finish playing, hold the Wiimote's **Power** button until it turns off.
 The DolphinBar's lights then go off too.

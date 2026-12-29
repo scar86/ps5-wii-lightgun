@@ -36,6 +36,7 @@ void config_defaults(gm_config_t *c)
     memset(c, 0, sizeof(*c));
     c->vpad = 1;
     c->offscreen_reload = 1;
+    c->idle_minutes = 5;
     c->min_cutoff = 1.0;
     c->beta = 0.01;
     c->picture = 4.0 / 3.0;
@@ -103,6 +104,7 @@ static int option(gm_config_t *c, const char *key, const char *val)
         else if (!strcmp(val, "16:9")) c->picture = 16.0 / 9.0;
         else return -1;
     }
+    else if (!strcmp(key, "idle_minutes")) c->idle_minutes = atof(val);
     else if (!strcmp(key, "min_cutoff")) c->min_cutoff = atof(val);
     else if (!strcmp(key, "beta")) c->beta = atof(val);
     else if (!strcmp(key, "udp_host")) snprintf(c->udp_host, sizeof(c->udp_host), "%s", val);
