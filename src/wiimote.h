@@ -45,4 +45,7 @@ int wm_parse(const uint8_t *buf, size_t len, wm_report_t *out);
 /* Returns the setup sequence that enables the IR camera and selects report 0x33. */
 const wm_output_t *wm_init_sequence(size_t *count);
 
+/* Returns the reports that stop the camera, the streaming and the player LED. */
+const wm_output_t *wm_sleep_sequence(size_t *count);
+
 #endif

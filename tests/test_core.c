@@ -184,6 +184,7 @@ static void test_config(void)
     char section[32] = "options";
     CHECK(config_line(&c, section, "profile = media  # comment") == 0 && c.active == GM_PROFILE_MEDIA);
     CHECK(config_line(&c, section, "vpad=0") == 0 && !c.vpad);
+    CHECK(c.idle_minutes == 5 && config_line(&c, section, "idle_minutes = 0") == 0 && c.idle_minutes == 0);
     CHECK(config_line(&c, section, "picture = 16:9") == 0 && c.picture > 1.7);
     CHECK(config_line(&c, section, "picture = wide") == -1);
     CHECK(config_line(&c, section, "window = 0, 0, 1920, 1080") == 0 && c.window[2] == 1920);

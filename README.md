@@ -21,6 +21,8 @@ its own, not Gunmote's, and this project is not affiliated with it.
 | Reload by shooting off screen (with the reload binding below) | Tested |
 | Connect the controller on demand (**Home + A**) | Tested |
 | On-screen calibration page; crosshair lands where you point | Tested |
+| Media profile as a remote (tried with Jelly5) | Tested |
+| Idle sleep and wake on a button press | Tested |
 
 Tested on a **PS5 Pro, firmware 14.42**, with a CRT monitor over HDMI to VGA.
 Other models and firmware are untried. One player for now.
@@ -75,6 +77,14 @@ answer, the new one says so and exits: quit with **+ − Home**, then send again
 | Gun profile / media profile | **Home + 1** / **Home + 2** |
 | Quit | hold **+ − Home** for 2 s |
 
+To save batteries, the Wiimote's camera and player light go off after 5 minutes
+without a button press, and when you quit. Press a button to wake it; in the gun
+profile that press does not fire. Set `idle_minutes` in `config.ini` to change the
+time, or to `0` to never sleep.
+
+When you finish playing, hold the Wiimote's **Power** button until it turns off.
+The DolphinBar's lights then go off too.
+
 Default buttons on the virtual controller:
 
 | Wiimote | Gun profile | Media profile |
@@ -85,10 +95,20 @@ Default buttons on the virtual controller:
 | **1** | R1 | Square |
 | **2** | Cross | Triangle |
 | **+** | Options | Options |
-| **−** | Create | Create |
+| **−** | Mic mute | Mic mute |
 | D-pad | D-pad | D-pad |
 
-The media profile has not been tried on a console.
+### Media profile
+
+Use the Wiimote as a remote, for example with Jelly5:
+
+1. **Home + A** to plug in the virtual controller.
+2. **Home + 2** for the media profile. **Home + 1** returns to the gun.
+
+**−** works like the mute button on a DualSense. In `config.ini` this button is
+still named `create`, although it does not open the Create menu.
+
+Buttons can be changed under `[media.pad]` in `config.ini`.
 
 ## Light gun games in PSFlyCast
 
