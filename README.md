@@ -51,8 +51,11 @@ and other adapters are untried.
 
 ## Quick start
 
-1. Get `ps5-wii-lightgun.elf` (build it below).
-2. Send it to the console:
+1. Get `ps5-wii-lightgun.elf` from the
+   [releases page](https://github.com/scar86/ps5-wii-lightgun/releases), or build it below.
+2. Send it to the console with any payload sender you like, for example
+   ps5upload (**Payloads → Send payload**) with `elfldr` running on the console,
+   or from a terminal:
 
        socat -t 600 - TCP:<console ip>:9021 < ps5-wii-lightgun.elf
 
