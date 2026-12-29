@@ -19,6 +19,20 @@ static const wm_output_t INIT[] = {
     { 3, 0, { 0x12, 0x04, WM_REPORT_EXT_IR } },
 };
 
+/* Buttons are still reported when they change, which is what wakes it up. */
+static const wm_output_t SLEEP[] = {
+    { 3, 0, { 0x12, 0x00, 0x30 } }, /* buttons only, on change */
+    { 2, 0, { 0x13, 0x00 } },       /* IR pixel clock off */
+    { 2, 0, { 0x1A, 0x00 } },       /* IR logic off */
+    { 2, 0, { 0x11, 0x00 } },       /* LEDs off */
+};
+
+const wm_output_t *wm_sleep_sequence(size_t *count)
+{
+    *count = sizeof(SLEEP) / sizeof(SLEEP[0]);
+    return SLEEP;
+}
+
 const wm_output_t *wm_init_sequence(size_t *count)
 {
     *count = sizeof(INIT) / sizeof(INIT[0]);

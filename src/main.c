@@ -35,10 +35,8 @@ static double now(void)
     return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
-static void send_init(usb_bar_t *bar, int slot)
+static void send_sequence(usb_bar_t *bar, int slot, const wm_output_t *seq, size_t count)
 {
-    size_t count;
-    const wm_output_t *seq = wm_init_sequence(&count);
     for (size_t i = 0; i < count; i++) {
         if (usb_bar_write(bar, slot, seq[i].data, seq[i].len) != 0)
             printf("ps5-wii-lightgun: slot %d write of report 0x%02x failed\n", slot, seq[i].data[0]);
@@ -46,7 +44,21 @@ static void send_init(usb_bar_t *bar, int slot)
     }
 }
 
+static void send_init(usb_bar_t *bar, int slot)
+{
+    size_t count;
+    const wm_output_t *seq = wm_init_sequence(&count);
+    send_sequence(bar, slot, seq, count);
+}
+
 #ifndef GM_PROBE
+static void send_sleep(usb_bar_t *bar, int slot)
+{
+    size_t count;
+    const wm_output_t *seq = wm_sleep_sequence(&count);
+    send_sequence(bar, slot, seq, count);
+}
+
 static const char *const CORNERS[4] = { "TOP LEFT", "TOP RIGHT", "BOTTOM RIGHT", "BOTTOM LEFT" };
 
 /* Binds the loopback control port; a running copy is told to quit first. */
@@ -203,7 +215,8 @@ static int run(void)
     apply_pad(&engine);
 
     usb_bar_t *bar = NULL;
-    int player = -1, waiting_told = 0;
+    int player = -1, waiting_told = 0, asleep = 0;
+    double last_active = 0;
     double last_report = 0, last_init[GM_SLOTS] = { 0 };
 
     out_notify("running (%s). + - calibrate, Home + A controller, + - Home quit",
@@ -235,19 +248,48 @@ static int run(void)
             usb_bar_close(bar);
             bar = NULL;
             player = -1;
+            asleep = 0;
             engine_neutral(&engine);
             engine.pad_on = 0;
             apply_pad(&engine);
             continue;
         }
-        if (player >= 0 && t - last_report > 2.0) { /* Wiimote went quiet: let go of everything */
+        if (!asleep && player >= 0 && t - last_report > 2.0) { /* Wiimote went quiet: let go of everything */
             player = -1;
             engine_neutral(&engine);
             engine.pad_on = 0; /* the DualSense is free again */
             apply_pad(&engine);
             out_stream_send(&engine.mouse);
         }
+        /* Idle: stop the camera to save batteries. The controller stays plugged in. */
+        if (!asleep && player >= 0 && cfg.idle_minutes > 0 && t - last_active > cfg.idle_minutes * 60) {
+            send_sleep(bar, player);
+            asleep = 1;
+            engine_neutral(&engine);
+            out_pad_send(&engine.pad);
+            out_stream_send(&engine.mouse);
+            out_notify("sleeping to save battery: press a button");
+            continue;
+        }
         if (n == 0) continue;
+
+        if (asleep) { /* wake on a button, or on the same Wiimote reconnecting */
+            if (n < 3 || (buf[0] != WM_REPORT_STATUS && buf[0] < 0x30)) continue;
+            wm_report_t press = { .buttons = (uint16_t)(((buf[1] << 8) | buf[2]) & WM_BUTTON_MASK) };
+            if (!press.buttons && !(buf[0] == WM_REPORT_STATUS && slot == player)) continue;
+            asleep = 0;
+            player = slot;
+            if (engine.cfg.active == GM_PROFILE_MEDIA) { /* a remote should act on the first press */
+                handle_event(&engine, engine_step(&engine, &press, t));
+                out_pad_send(&engine.pad);
+            } else { /* never let the waking press fire a shot */
+                engine.prev_buttons = engine.swallow = press.buttons;
+            }
+            send_init(bar, slot);
+            last_init[slot] = last_report = last_active = now();
+            out_notify("awake");
+            continue;
+        }
 
         /* A Wiimote that just connected, or lost its mode, is not sending 0x33 yet. */
         if (buf[0] == WM_REPORT_STATUS || (buf[0] >= 0x30 && buf[0] != WM_REPORT_EXT_IR)) {
@@ -262,10 +304,12 @@ static int run(void)
         if (wm_parse(buf, (size_t)n, &report) != 0) continue;
         if (player < 0) {
             player = slot;
+            last_active = t;
             out_notify("Wiimote %d ready", slot + 1);
         }
         if (slot != player) continue; /* one player for now */
         last_report = t;
+        if (report.buttons) last_active = t;
 
         int ev = engine_step(&engine, &report, t);
         if (ev == GM_EVENT_QUIT) break;
@@ -277,6 +321,8 @@ static int run(void)
     if (replaced) out_notify("a newer copy is taking over");
     engine_neutral(&engine);
     out_pad_send(&engine.pad);
+    /* A newer copy carries on with the Wiimote as it is. */
+    if (bar && player >= 0 && !asleep && !replaced) send_sleep(bar, player);
     usb_bar_close(bar);
     web_close();
     out_close();

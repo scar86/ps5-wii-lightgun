@@ -75,6 +75,11 @@ answer, the new one says so and exits: quit with **+ − Home**, then send again
 | Gun profile / media profile | **Home + 1** / **Home + 2** |
 | Quit | hold **+ − Home** for 2 s |
 
+To save batteries, the Wiimote's camera and player light go off after 5 minutes
+without a button press, and when you quit. Press a button to wake it; in the gun
+profile that press does not fire. Set `idle_minutes` in `config.ini` to change the
+time, or to `0` to never sleep.
+
 Default buttons on the virtual controller:
 
 | Wiimote | Gun profile | Media profile |

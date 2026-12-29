@@ -32,6 +32,7 @@ typedef struct {
     double window[4];     /* the browser page on a 1920x1080 screen: x, y, width, height */
     int calibration_page; /* open the on-screen calibration page in the browser */
     int web_port;         /* loopback port of that page */
+    double idle_minutes; /* camera off after this long without a button; 0 = never */
     double min_cutoff, beta;
     char udp_host[64];
     int udp_port;

@@ -1,5 +1,7 @@
 """Runs the main program against the fake DolphinBar and checks the mouse stream."""
 
+import os
+import pathlib
 import socket
 import subprocess
 import sys
@@ -14,9 +16,29 @@ def check_second_copy():
     other.close()
 
 
+def check_idle():
+    """Fail unless an idle Wiimote sleeps, wakes on a button and is switched off at exit."""
+    config = pathlib.Path("config.ini")
+    assert not config.exists(), "build/config.ini is in the way"
+    config.write_text("idle_minutes = 0.01\n")
+    try:
+        run = subprocess.run([sys.argv[1]], capture_output=True, text=True, timeout=20,
+                             env=dict(os.environ, GM_FAKE_IDLE="1"))
+    finally:
+        config.unlink()
+    out = run.stdout
+    order = ["setup #1", "camera off", "sleeping", "setup #2", "awake", "camera off", "stopped"]
+    at = 0
+    for text in order:
+        at = out.find(text, at)
+        assert at >= 0, (text, out)
+        at += len(text)
+
+
 def main():
     """Fail unless the app sets the Wiimote up, streams a click and quits on the combo."""
     check_second_copy()
+    check_idle()
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(("127.0.0.1", 5566))
     sock.settimeout(0.2)
@@ -29,7 +51,7 @@ def main():
             pass
     out = app.stdout.read()
     assert app.returncode == 0, out
-    assert "setup #1" in out and "Wiimote 2 ready" in out and "stopped" in out, out
+    assert "setup #1" in out and "camera off" in out and "Wiimote 2 ready" in out and "stopped" in out, out
     assert any(s[3] == b"1" for s in states), "no left click in the stream"
     assert states[-1][3] == b"0", "button left held at exit"
     assert abs(int(states[0][1]) - 32768) < 700, states[0]

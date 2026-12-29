@@ -13,6 +13,7 @@ struct usb_bar {
 
 static struct usb_bar BAR;
 static int inits;
+static int sleeping, woke_after;
 
 usb_bar_t *usb_bar_open(int verbose)
 {
@@ -27,6 +28,19 @@ int usb_bar_read(usb_bar_t *bar, int *slot, uint8_t *buf, size_t len, int timeou
     *slot = 1;
     if (len < 18 || n > 600) return 0;
     usleep(10000);
+    if (getenv("GM_FAKE_IDLE") && inits) { /* idle until asleep, press A, then quit */
+        if (sleeping) {
+            if (++woke_after != 50) return 0;
+            sleeping = 0;
+            memcpy(buf, "\x30\x00\x08", 3);
+            return 3;
+        }
+        memset(buf, 0xFF, 18);
+        buf[0] = 0x33;
+        buf[1] = woke_after ? (WM_HOME | WM_PLUS | WM_MINUS) >> 8 : 0;
+        buf[2] = woke_after ? (WM_HOME | WM_PLUS | WM_MINUS) & 0xFF : 0;
+        return 18;
+    }
     if (n == 0) { /* just connected: buttons only */
         memcpy(buf, "\x30\x00\x00", 3);
         return 3;
@@ -46,7 +60,11 @@ int usb_bar_write(usb_bar_t *bar, int slot, const uint8_t *data, size_t len)
 {
     (void)bar;
     (void)slot;
-    if (len == 3 && data[0] == 0x12) printf("fake: setup #%d received\n", ++inits);
+    if (len == 3 && data[0] == 0x12 && data[1] == 0x04) printf("fake: setup #%d received\n", ++inits);
+    if (len == 3 && data[0] == 0x12 && data[1] == 0x00) {
+        printf("fake: camera off\n");
+        sleeping = 1;
+    }
     return 0;
 }
 
