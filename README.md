@@ -76,6 +76,9 @@ answer, the new one says so and exits: quit with **+ − Home**, then send again
 | Gun profile / media profile | **Home + 1** / **Home + 2** |
 | Quit | hold **+ − Home** for 2 s |
 
+When you finish playing, hold the Wiimote's **Power** button until it turns off.
+The DolphinBar's lights then go off too.
+
 Default buttons on the virtual controller:
 
 | Wiimote | Gun profile | Media profile |
