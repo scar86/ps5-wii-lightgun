@@ -250,4 +250,7 @@ Own a Sinden or RS3 Reaper gun? See
 [GPL-3.0](LICENSE). For homebrew on consoles you own, at your own risk. No games,
 BIOS files or jailbreak tools are included. Not affiliated with Sony or Nintendo.
 
-<!-- Ko-fi: add your link here once the account exists. -->
+## Support
+
+If this brought back those 90s arcade memories, you can
+[buy me a coffee on Ko-fi](https://ko-fi.com/scar86). 🕹️
