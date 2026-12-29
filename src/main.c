@@ -71,10 +71,16 @@ static int control_open(void)
     a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     int s = socket(AF_INET, SOCK_DGRAM, 0);
     if (s < 0) return -1;
-    for (int i = 0; i < 30; i++) {
-        if (bind(s, (struct sockaddr *)&a, sizeof(a)) == 0) return s;
-        sendto(s, "quit", 4, 0, (struct sockaddr *)&a, sizeof(a));
-        usleep(100000);
+    /* The old copy can take several seconds to let go of the bar and the pad. */
+    for (int i = 0; i <= 150; i++) {
+        if (bind(s, (struct sockaddr *)&a, sizeof(a)) == 0) {
+            if (i) printf("ps5-wii-lightgun: the old copy quit after %.1f s\n", i / 10.0);
+            return s;
+        }
+        if (i < 150) {
+            sendto(s, "quit", 4, 0, (struct sockaddr *)&a, sizeof(a));
+            usleep(100000);
+        }
     }
     close(s);
     return -1;
