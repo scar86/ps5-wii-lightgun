@@ -9,7 +9,9 @@ A small payload reads the Wiimote through a Mayflash DolphinBar, works out where
 you are pointing, and feeds that to the console as a controller. The PS5 code is
 its own, not Gunmote's, and this project is not affiliated with it.
 
-<!-- Demo video: drag the file into GitHub's editor here, or link to it. -->
+[![Demo: House of the Dead 2 on a CRT with a Wii Remote](https://img.youtube.com/vi/lsA1IT2Pcyk/hqdefault.jpg)](https://youtu.be/lsA1IT2Pcyk)
+
+**[Watch the demo on YouTube](https://youtu.be/lsA1IT2Pcyk)**
 
 ## What works
 
